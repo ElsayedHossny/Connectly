@@ -38,6 +38,7 @@ export const envConfig = {
   email: {
     senderEmailOtp: process.env.ADMIN_EMAIL_SENDING_OTP,
     senderPasswordOtp: process.env.ADMIN_PASSWORD_EMAIL_SENDING_OTP,
+    abstractApiKey: process.env.ABSTRACT_API_KEY,
   },
   originDomains: process.env.ORIGINACCESS!.split(","),
   google: {

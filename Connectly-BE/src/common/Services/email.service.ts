@@ -2,6 +2,7 @@ import { envConfig } from "../../Config/env.config.js";
 import EventEmitter from "node:events";
 import { transporter } from "../Clients/email.client.js";
 import { SendMailOptions } from "nodemailer";
+import axios from "axios";
 
 class EmailService {
   sendEmail = async ({
@@ -30,6 +31,19 @@ class EmailService {
 
       return false;
     }
+  };
+  validateEmail = async (email: string) => {
+    const { data } = await axios.get(
+      "https://emailreputation.abstractapi.com/v1",
+      {
+        params: {
+          api_key: envConfig.email.abstractApiKey,
+          email,
+        },
+      },
+    );
+
+    return data;
   };
 }
 

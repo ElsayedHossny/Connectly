@@ -1,12 +1,18 @@
-import UserRepository from "../DB/Repositories/user.repository.js";
+import { NextFunction, Request, Response } from "express";
 import { UnauthorizedException } from "../common/Utils/Error/exception.error.js";
-import { decodeToken } from "../common/Utils/token.utils.js";
-import { TokenTypeEnum } from "../common/constants.js";
+import { TokenTypeEnum } from "../common/Types/enum.type.js";
+import TokenService from "../common/Services/token.service";
+import { IAuth } from "../common/Types/interface.type.js";
 
 // Create a user repository instance
-const userRepo = new UserRepository();
 
-export const authentication = async (req, res, next) => {
+const tokenService = new TokenService();
+
+export const authentication = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
   // 1. Get the Authorization header from the request not (authentication)
   const { authorization } = req.headers;
 
@@ -24,16 +30,17 @@ export const authentication = async (req, res, next) => {
     throw new UnauthorizedException("Invalid Bearer token format");
   }
 
-  const { user, decodedDataToken } = await decodeToken(
+  const { user, decodedDataToken } = await tokenService.decodeToken({
     token,
-    "",
-    TokenTypeEnum.ACCESS,
-  );
+    tokenType: TokenTypeEnum.ACCESS,
+  });
+
+  const authenticationRequest = req as IAuth;
 
   // 8. Attach the authenticated user to the request object
-  req.authUser = user;
+  authenticationRequest.authUser = user;
   // access token information
-  req.decodeUserData = decodedDataToken;
+  authenticationRequest.decodeUserData = decodedDataToken;
 
   // 9. Pass control to the next middleware or route handler
   next();

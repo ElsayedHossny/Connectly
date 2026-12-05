@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   UnauthorizedException,
 } from "../../common/Utils/Error/exception.error";
@@ -7,7 +8,7 @@ import { logInBody, signUpBody } from "./auth.dto";
 import securityService from "../../common/Services/security.service";
 import crypto from "crypto";
 import RedisService from "../../common/Services/redis.service";
-import { emitter } from "../../common/Services/email.service";
+import { emailService, emitter } from "../../common/Services/email.service";
 import TokenService from "../../common/Services/token.service";
 import { TokenTypeEnum } from "../../common/Types/enum.type";
 import { v4 as uuid } from "uuid";
@@ -34,11 +35,9 @@ class AuthenticationService {
       });
     }
 
-    // console.log(phone);
-
-    const phoneEncryption = securityService.encryptionSymmetric(phone);
-
-    const hashPassword = await securityService.hash_argon2(password);
+    /** make (phoneEncryption & hashPassword) in Hook */
+    // const phoneEncryption = securityService.encryptionSymmetric(phone);
+    // const hashPassword = await securityService.hash_argon2(password);
 
     //sending otp
     const OTP = crypto.randomInt(100000, 1000000).toString();
@@ -50,18 +49,28 @@ class AuthenticationService {
       options: { EX: 300 },
     });
 
+    //////////////////////////////////////////////////////////////////////
+    // ValidateReceiveEmailisExistorDummy : (abstractapi)
+    // const validation = await emailService.validateEmail(email);
+    // if (
+    //   validation.email_deliverability.status === "undeliverable" &&
+    //   validation.email_deliverability.status_detail === "invalid_mailbox"
+    // ) {
+    //   throw new BadRequestException("Invalid email address");
+    // }
+
+    //////////////////////////////////////////////////////////////////////
+
     emitter.emit("sendingOTP-Event", email, OTP);
-
     /////////////////////
-
     return this.authRepo.createOneDocument({
       firstName,
       lastName,
       email,
-      password: hashPassword,
+      password,
       gender,
       age,
-      phone: phoneEncryption,
+      phone,
       role,
     });
   };
@@ -82,10 +91,10 @@ class AuthenticationService {
     if (!isPasswordCorrect) {
       throw new UnauthorizedException("Email or Password Not Correct.");
     }
-
-    const { phone } = isExist;
-    const decryptPhone = securityService.decryptionSymmetric(phone);
-    isExist.phone = decryptPhone;
+    /** make (phonedecryption & hashPassword) in Hook */
+    // const { phone } = isExist;
+    // const decryptPhone = securityService.decryptionSymmetric(phone);
+    // isExist.phone = decryptPhone;
 
     return isExist;
   };
@@ -133,8 +142,8 @@ class AuthenticationService {
       },
     });
 
-    // return { result, token, refreshToken };
-    return { token, refreshToken };
+    return { result, token, refreshToken };
+    // return { token, refreshToken };
   };
 }
 

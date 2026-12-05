@@ -44,7 +44,7 @@ export abstract class S3Client {
     // doesnnot make checking so must use checkIsObjectExist after Get
     const command = new GetObjectCommand({ Bucket: this.bucketName, Key: key });
     const url = await getSignedUrl(this.s3Client, command, { expiresIn: 3600 });
-    console.log(url);
+    // console.log(url);
     return { url, key };
   }
 

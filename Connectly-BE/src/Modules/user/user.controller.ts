@@ -4,6 +4,8 @@ import userServices from "./user.service";
 import { multerUpload } from "../../Middleware/multer.middleware";
 import { BadRequestException } from "../../common/Utils/Error/exception.error";
 import { multerValidation } from "../../Middleware/multerValidation.middleware";
+import { authentication } from "../../Middleware/authentication.middleware";
+import { IAuth } from "../../common/Types/interface.type";
 
 const userRouter = Router({ strict: true, caseSensitive: true });
 
@@ -11,20 +13,19 @@ userRouter.get("/", (req: Request, res: Response, next: NextFunction) => {
   res.status(200).json({ message: "user" });
 });
 /////////////////////////////// FILES ////////////////////////////////////
-
-// =========================================================================================
+// upload One File
 userRouter.post(
-  "/upload",
+  "/uploadfile",
   multerUpload().single("file"),
   multerValidation,
   //file i request from postman by name = file
   async (req: Request, res: Response, next: NextFunction) => {
-    const { email } = req.body;
     if (!req.file) throw new BadRequestException("mistake in multer File");
-    const FileUpload = await userServices.uploadFileService(req.file, email);
+    const FileUpload = await userServices.uploadFileService(req.file);
     res.status(200).json({ message: "Uploading Successfully", FileUpload });
   },
 );
+// upload More Files
 userRouter.post(
   "/upload-more-files",
   multerUpload().array("files"),
@@ -76,4 +77,45 @@ userRouter.delete(
   },
 );
 
+// =========================== Profile Picture ====================================
+
+// upload (Add - update - change) user Picture
+userRouter.post(
+  "/upload-profile-picture",
+  authentication,
+  multerUpload().single("file"),
+  multerValidation,
+  //file i request from postman by name = file
+  async (req: Request, res: Response, next: NextFunction) => {
+    const user = (req as IAuth).authUser;
+    if (!req.file) throw new BadRequestException("mistake in multer File");
+    const FileUpload = await userServices.uploadProfilePicture(
+      req.file,
+      user.email,
+    );
+    res.status(200).json({ message: "Uploading Successfully", FileUpload });
+  },
+);
+// get user Picture
+userRouter.get(
+  "/get-profile-picture",
+  authentication,
+  async (req: Request, res: Response, next: NextFunction) => {
+    const user = (req as IAuth).authUser;
+    const File = await userServices.getExiredUrl(user.profilePicture);
+    res.status(200).json({ message: "Get Url Successfully", FileInfo: File });
+  },
+);
+// delete user Picture
+userRouter.delete(
+  "/delete-profile-picture",
+  authentication,
+  async (req: Request, res: Response, next: NextFunction) => {
+    const user = (req as IAuth).authUser;
+    await userServices.deleteProfilePicture(user.profilePicture, user.email);
+    res.status(200).json({ message: "Delete File Successfully" });
+  },
+);
+
+////////////////////////////////////////////////////////////////
 export default userRouter;

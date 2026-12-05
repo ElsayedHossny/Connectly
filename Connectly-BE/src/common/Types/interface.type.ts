@@ -21,6 +21,7 @@ import mongoose, {
   QueryOptions,
   UpdateQuery,
 } from "mongoose";
+import { Request } from "express";
 
 export interface IGenerateTokenPayload {
   payload: string | object | Buffer;
@@ -117,4 +118,11 @@ export interface IFindByIdAndUpdate<TRawDocType> {
 export interface IFindDocument<TRawDocType> {
   filters: QueryFilter<TRawDocType>;
   options?: QueryOptions<TRawDocType>;
+}
+
+export interface IAuth extends Request {
+  authUser: IUser;
+  decodeUserData: IVerifyTokenResponse;
+  UserData: IUser;
+  refreshTokenData: IVerifyTokenResponse;
 }

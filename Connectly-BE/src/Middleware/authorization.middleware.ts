@@ -12,18 +12,24 @@
  * after this i access to role make things
  */
 
+import { NextFunction, Request, Response } from "express";
 import { ForbiddenException } from "../common/Utils/Error/exception.error.js";
+import { IAuth } from "../common/Types/interface.type.js";
+import { roleEnum } from "../common/Types/enum.type.js";
 
-export const authorization = (roles = []) => {
-  return (req, res, next) => {
-    const loggedInUserRole = req.authUser.role;
+export const authorization = (roles: roleEnum[]) => {
+  return (req: Request, res: Response, next: NextFunction) => {
+    const authenticationReq = req as IAuth;
+    const loggedInUserRole: roleEnum = authenticationReq.authUser.role;
     // loggedInUserRole return Error if we don't go to Authentication After Authorization
     if (!roles.includes(loggedInUserRole)) {
       throw new ForbiddenException(
         "You are not authorized to access this resource",
         {
-          requiredRoles: roles[0],
-          currentRole: req.authUser.role,
+          data: {
+            requiredRoles: roles[0],
+            currentRole: authenticationReq.authUser.role,
+          },
         },
       );
     }

@@ -20,6 +20,7 @@ import {
   roleEnum,
 } from "../../common/Types/enum.type";
 import { IUser } from "../../common/Types/interface.type";
+import securityService from "../../common/Services/security.service";
 
 const userSchema = new mongoose.Schema<IUser>(
   {
@@ -100,6 +101,33 @@ const userSchema = new mongoose.Schema<IUser>(
     timestamps: true,
   },
 );
-const userModel = mongoose.model<IUser>("userModel", userSchema); //in Db store as usermodels
 
+// Document Hook
+userSchema.pre("save", async function () {
+  const isPasswordModified = this.isModified("password");
+  const isPhoneModified = this.isModified("phone");
+
+  if (isPasswordModified)
+    this.password = await securityService.hash_argon2(this.password);
+  if (isPhoneModified)
+    this.phone = securityService.encryptionSymmetric(this.phone);
+});
+// Query Hook
+userSchema.post(["findOne", "find"], function (result) {
+  if (result) {
+    if (!Array.isArray(result)) {
+      if (result.phone) {
+        result.phone = securityService.decryptionSymmetric(result.phone);
+      }
+    } else {
+      result.forEach((doc) => {
+        if (doc.phone) {
+          doc.phone = securityService.decryptionSymmetric(doc.phone);
+        }
+      });
+    }
+  }
+});
+
+const userModel = mongoose.model<IUser>("userModel", userSchema); //in Db store as usermodels
 export default userModel;
