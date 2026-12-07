@@ -14,6 +14,7 @@ import globalErrorHandler, {
 import dbConnection from "./DB/db.connect";
 import { redisConnection } from "./common/Clients/redis.client";
 import { EmailConnection } from "./common/Clients/email.client";
+import cors from "cors";
 
 const port = envConfig.app.port;
 
@@ -27,7 +28,7 @@ function ServicesConnection() {
 
 function InitializeGlobalMiddleWare(app: express.Application) {
   app.set("trust proxy", true);
-  app.use(express.json());
+  app.use(cors(), express.json());
 }
 
 function InitializeController(app: express.Application) {

@@ -117,5 +117,26 @@ userRouter.delete(
   },
 );
 
-////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////////////
+
+userRouter.post(
+  "/save-token",
+  async (req: Request, res: Response, next: NextFunction) => {
+    const { fcmToken } = req.body;
+    console.log("fcmToken::", fcmToken);
+    res.status(200).json({ message: "Delete File Successfully" });
+  },
+);
+
+userRouter.post(
+  "/send-notification",
+  async (req: Request, res: Response, next: NextFunction) => {
+    const { token, title, body } = req.body;
+    // console.log({ token, title, body });
+    const result = await userServices.sendOneNotification(token, title, body);
+    res.status(200).json({ message: "Delete File Successfully" });
+  },
+);
+
+/////////////////////////////////////////////////////////////////////////////////////
 export default userRouter;

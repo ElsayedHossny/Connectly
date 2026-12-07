@@ -6,6 +6,20 @@
     "outDir": "./dist",
     "noEmitOnError": true,
 
+
+  /*
+    بنقرأ ملف الـ Service Account اللي حملته.
+مهم: الكود ده محتاج إن resolveJsonModule تكون مفعلة في tsconfig.json.
+{
+  "compilerOptions": {
+    "resolveJsonModule": true,
+    "esModuleInterop": true
+  }
+}
+*/
+    "resolveJsonModule": true,
+    "esModuleInterop": true,
+    
     // Environment Settings
     // See also https://aka.ms/tsconfig/module
     "module": "nodenext",

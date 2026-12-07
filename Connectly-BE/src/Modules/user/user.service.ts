@@ -2,6 +2,8 @@ import fileServices from "../../common/Services/file.service";
 import { UnauthorizedException } from "../../common/Utils/Error/exception.error";
 import { userRepository } from "../../DB/repositories/user.repository";
 
+import notificationService from "../../common/Services/notifications.service";
+
 class UserServices {
   private s3UploadingService = new fileServices();
   private userRepo = new userRepository();
@@ -57,6 +59,15 @@ class UserServices {
     await this.userRepo.findOneAndUpdateDocument({
       filter: { email },
       update: { profilePicture: "" },
+    });
+  }
+
+  ///////////////////////////////////////////////////////////////////////////////////////////
+
+  async sendOneNotification(token: string, title: string, body: string) {
+    return await notificationService.sendNotification({
+      token,
+      notification: { title, body },
     });
   }
 }
